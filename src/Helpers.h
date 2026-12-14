@@ -1005,6 +1005,7 @@ bool BitmapMergeAlpha(HBITMAP hbmp, COLORREF crDest) noexcept;
 bool BitmapAlphaBlend(HBITMAP hbmp, COLORREF crDest, BYTE alpha) noexcept;
 bool BitmapGrayScale(HBITMAP hbmp) noexcept;
 bool VerifyContrast(COLORREF cr1, COLORREF cr2) noexcept;
+void MakeDarkModeBitmap(HBITMAP hbmp) noexcept;
 BOOL IsFontAvailable(LPCWSTR lpszFontName) noexcept;
 
 void SetClipData(HWND hwnd, LPCWSTR pszData) noexcept;
@@ -1231,6 +1232,7 @@ enum {
 	MRUFlags_QuoteValue = 2,
 	MRUFlags_RelativePath = 4,
 	MRUFlags_PortableMyDocs = 8,
+	MRUStatus_Loaded = 16,
 };
 
 // num=path\0
@@ -1243,6 +1245,12 @@ struct MRUList {
 	LPCWSTR szRegKey;
 	LPWSTR *pszItems;
 
+	bool Initialized() const noexcept {
+		return pszItems != nullptr;
+	}
+	bool Loaded() const noexcept {
+		return iFlags & MRUStatus_Loaded;
+	}
 	void Init(LPCWSTR pszRegKey, int capacity_, int flags, bool save) noexcept;
 	void Add(LPCWSTR pszNew) noexcept;
 	void Delete(int iIndex) noexcept;

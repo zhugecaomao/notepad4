@@ -26,6 +26,7 @@
 LANGUAGE LANG_GERMAN, SUBLANG_GERMAN
 #pragma code_page(65001)
 
+#if !NP2_ENABLE_APP_LOCALIZATION_DLL
 /////////////////////////////////////////////////////////////////////////////
 //
 // RT_MANIFEST
@@ -50,7 +51,6 @@ IDI_RUN                 ICON                    "..\\..\\res\\Run_min.ico"
 IDI_STYLES              ICON                    "..\\..\\res\\Styles_min.ico"
 #endif
 
-#if !NP2_ENABLE_APP_LOCALIZATION_DLL
 /////////////////////////////////////////////////////////////////////////////
 //
 // Bitmap
@@ -498,9 +498,10 @@ BEGIN
 		MENUITEM "Schema&favoriten...",					IDM_VIEW_SCHEME_FAVORITE
 		MENUITEM SEPARATOR
 		MENUITEM "Nutze Standard &Code Stil\tShift+F12",IDM_VIEW_USEDEFAULT_CODESTYLE
-		POPUP "Th&eme Stil"
+		POPUP "D&esign"
 		BEGIN
-			MENUITEM "&Standard",					IDM_VIEW_STYLE_THEME_DEFAULT
+			MENUITEM "&Systemeinstellung",			IDM_VIEW_STYLE_THEME_SYSTEM
+			MENUITEM "&Hell",						IDM_VIEW_STYLE_THEME_LIGHT
 			MENUITEM "&Dunkel",						IDM_VIEW_STYLE_THEME_DARK
 		END
 		MENUITEM SEPARATOR
@@ -556,7 +557,7 @@ BEGIN
 			MENUITEM "&M4 Macro",					IDM_LEXER_M4
 		END
 		//POPUP "S&QL Dialect"
-		POPUP "&Visual Basic"
+		POPUP "Visual &Basic"
 		BEGIN
 			MENUITEM "Visual &Basic",				IDM_LEXER_VBNET
 			MENUITEM "&VBA / VB 6.0",				IDM_LEXER_VBA
@@ -1079,15 +1080,15 @@ BEGIN
     ICON            IDR_MAINWND,IDC_STATIC,14,7,20,20
     LTEXT           "",IDC_VERSION,45,7,200,8
     LTEXT           "",IDC_BUILD_INFO,45,18,200,16
-    LTEXT           "Copyright © 2011-2026 Zufu Liu und alle Mitwirkende",IDC_STATIC,45,38,200,8
+    LTEXT           "Copyright © 2011-2026 &Zufu Liu und alle Mitwirkende",IDC_STATIC,45,38,200,8
     CONTROL         "",IDC_NEW_PAGE_LINK,"SysLink",WS_TABSTOP,45,48,200,10
-    LTEXT           "Copyright © 2010-2017 XhmikosR und alle Mitwirkende",IDC_STATIC,45,60,200,8
+    LTEXT           "Copyright © 2010-2017 &XhmikosR und alle Mitwirkende",IDC_STATIC,45,60,200,8
     CONTROL         "",IDC_MOD_PAGE_LINK,"SysLink",WS_TABSTOP,45,68,200,10
-    LTEXT           "Copyright © 2004-2012 Florian Balmer.",IDC_STATIC,45,80,200,8
+    LTEXT           "Copyright © 2004-2012 &Florian Balmer.",IDC_STATIC,45,80,200,8
     CONTROL         "",IDC_WEBPAGE_LINK,"SysLink",WS_TABSTOP,45,88,200,10
-    LTEXT           "Kontaktiere Florian Balmer:",IDC_STATIC,45,100,94,8
+    LTEXT           "Kontaktiere Florian &Balmer:",IDC_STATIC,45,100,94,8
     CONTROL         "",IDC_EMAIL_LINK,"SysLink",WS_TABSTOP,45,108,94,10
-    LTEXT           "Besuche Scintilla's Website:",IDC_STATIC,45,120,94,8
+    LTEXT           "Besuche &Scintilla's Website:",IDC_STATIC,45,120,94,8
     CONTROL         "",IDC_SCI_PAGE_LINK,"SysLink",WS_TABSTOP,45,128,94,10
 END
 
@@ -2048,8 +2049,8 @@ BEGIN
 	IDS_EOLMODENAME_LF				"Unix/macOS (LF)"
 	IDS_EOLMODENAME_CR				"Classic Mac OS (CR)"
 
-	IDS_CONFIG_THEME_TITLE_DEFAULT	"Schema anpassen - Standard Theme"
-	IDS_CONFIG_THEME_TITLE_DARK		"Schema anpassen - Dark Theme"
+	IDS_CONFIG_THEME_TITLE_LIGHT	"Schema anpassen - Helles Design"
+	IDS_CONFIG_THEME_TITLE_DARK		"Schema anpassen - Dunkles Design"
 	IDS_FAVORITE_SCHEMES_TITLE		"Schemafavoriten"
 	IDS_CUSTOMIZE_SCHEMES_HELP		"Erweiterungen müssen durch ein Semikolon getrennt sein (;)\r\n\
 \r\n\
@@ -2139,6 +2140,7 @@ END
 
 
 
+#if !NP2_ENABLE_APP_LOCALIZATION_DLL
 #ifndef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -2147,5 +2149,6 @@ END
 #include "../../src/Notepad4.ver"
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+#endif // NP2_ENABLE_APP_LOCALIZATION_DLL
 
 

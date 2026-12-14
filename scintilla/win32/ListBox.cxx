@@ -17,6 +17,7 @@
 #include <climits>
 
 #include <stdexcept>
+#include <compare>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,6 +32,7 @@
 #include <commctrl.h>
 #include <windowsx.h>
 #include <shlwapi.h>
+#include <uxtheme.h>
 
 #include "ScintillaTypes.h"
 #include "ILexer.h"
@@ -50,6 +52,7 @@
 
 using namespace Scintilla;
 using namespace Scintilla::Internal;
+extern UINT g_DarkModeStatus;
 
 namespace {
 
@@ -315,7 +318,8 @@ PRectangle ListBoxX::GetDesiredRect() {
 	}
 #endif
 
-	maxCharWidth = static_cast<int>(std::ceil(surfaceItem->WidthText(fontWin.get(), "W")));
+	constexpr char text[2] = {'W', '\0'};
+	maxCharWidth = static_cast<int>(std::ceil(surfaceItem->WidthText(fontWin.get(), {text, 1})));
 
 	width = std::max(width, textSize);
 	width = std::max<int>(width, (maxItemCharacters + 1) * aveCharWidth);
@@ -873,6 +877,9 @@ LRESULT ListBoxX::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam
 			hinstanceParent,
 			nullptr);
 		::SetWindowSubclass(lb, ListProc, 0, AsInteger<DWORD_PTR>(this));
+		if (g_DarkModeStatus & TRUE) {
+			::SetWindowTheme(lb, L"DarkMode_Explorer", nullptr);
+		}
 	}
 	break;
 

@@ -26,6 +26,7 @@
 LANGUAGE LANG_RUSSIAN, SUBLANG_DEFAULT
 #pragma code_page(65001)
 
+#if !NP2_ENABLE_APP_LOCALIZATION_DLL
 /////////////////////////////////////////////////////////////////////////////
 //
 // RT_MANIFEST
@@ -50,7 +51,6 @@ IDI_RUN                 ICON                    "..\\..\\res\\Run_min.ico"
 IDI_STYLES              ICON                    "..\\..\\res\\Styles_min.ico"
 #endif
 
-#if !NP2_ENABLE_APP_LOCALIZATION_DLL
 /////////////////////////////////////////////////////////////////////////////
 //
 // Bitmap
@@ -501,7 +501,8 @@ BEGIN
 		MENUITEM "&Применять стиль кода по умолчанию\tShift+F12",					IDM_VIEW_USEDEFAULT_CODESTYLE
 		POPUP "&Тема"
 		BEGIN
-			MENUITEM "&По умолчанию",								IDM_VIEW_STYLE_THEME_DEFAULT
+			MENUITEM "Follow &System",				IDM_VIEW_STYLE_THEME_SYSTEM
+			MENUITEM "&Light",								IDM_VIEW_STYLE_THEME_LIGHT
 			MENUITEM "&Тёмная",									IDM_VIEW_STYLE_THEME_DARK
 		END
 		MENUITEM SEPARATOR
@@ -545,7 +546,7 @@ BEGIN
 		END
 		POPUP "&Математика"
 		BEGIN
-			MENUITEM "Mathematica",									IDM_LEXER_MATHEMATICA
+			MENUITEM "M&athematica",									IDM_LEXER_MATHEMATICA
 			MENUITEM "&MATLAB",									IDM_LEXER_MATLAB
 			MENUITEM "&Octave",									IDM_LEXER_OCTAVE
 			MENUITEM "&Scilab",									IDM_LEXER_SCILAB
@@ -732,7 +733,7 @@ BEGIN
 			MENUITEM "Вы&числить выражение",							CMD_CALCULATE_EXPR
 			MENUITEM SEPARATOR
 			MENUITEM "&Найти в Google",								CMD_ONLINE_SEARCH_GOOGLE
-			MENUITEM "Н&айти в &Bing",								CMD_ONLINE_SEARCH_BING
+			MENUITEM "Н&айти в Bing",								CMD_ONLINE_SEARCH_BING
 			MENUITEM "На&йти в Википедии",								CMD_ONLINE_SEARCH_WIKI
 			MENUITEM SEPARATOR
 			MENUITEM "Своё действие &1\tCtrl+Shift+1",						CMD_CUSTOM_ACTION1
@@ -1080,15 +1081,15 @@ BEGIN
     ICON            IDR_MAINWND,IDC_STATIC,14,7,20,20
     LTEXT           "",IDC_VERSION,45,7,200,8
     LTEXT           "",IDC_BUILD_INFO,45,18,200,16
-    LTEXT           "© 2011-2026 Zufu Liu и участники проекта",IDC_STATIC,45,38,200,8
+    LTEXT           "© 2011-2026 &Zufu Liu и участники проекта",IDC_STATIC,45,38,200,8
     CONTROL         "",IDC_NEW_PAGE_LINK,"SysLink",WS_TABSTOP,45,48,200,10
-    LTEXT           "© 2010-2017 XhmikosR и участники проекта",IDC_STATIC,45,60,200,8
+    LTEXT           "© 2010-2017 &XhmikosR и участники проекта",IDC_STATIC,45,60,200,8
     CONTROL         "",IDC_MOD_PAGE_LINK,"SysLink",WS_TABSTOP,45,68,200,10
-    LTEXT           "© 2004-2012 Florian Balmer",IDC_STATIC,45,80,200,8
+    LTEXT           "© 2004-2012 &Florian Balmer",IDC_STATIC,45,80,200,8
     CONTROL         "",IDC_WEBPAGE_LINK,"SysLink",WS_TABSTOP,45,88,200,10
     LTEXT           "Контакт Флориана Балмера:",IDC_STATIC,45,100,94,8
     CONTROL         "",IDC_EMAIL_LINK,"SysLink",WS_TABSTOP,45,108,94,10
-    LTEXT           "Сайт Scintilla:",IDC_STATIC,45,120,94,8
+    LTEXT           "Сайт &Scintilla:",IDC_STATIC,45,120,94,8
     CONTROL         "",IDC_SCI_PAGE_LINK,"SysLink",WS_TABSTOP,45,128,94,10
 END
 
@@ -1216,7 +1217,7 @@ FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     LTEXT           "&Кодировка по умолчанию:",IDC_STATIC,7,7,195,8
     EDITTEXT        IDC_ENCODING_LABEL,7,20,235,14,ES_READONLY | ES_AUTOHSCROLL | WS_TABSTOP
-    CONTROL         "<a>Нажмите здесь, чтобы &выбрать кодировку по умолчанию</a>",IDC_ENCODING_LINK,"SysLink",WS_TABSTOP,7,38,195,10
+    CONTROL         "<a>Нажмите здесь, чтобы выбрать кодировку по умолчанию</a>",IDC_ENCODING_LINK,"SysLink",WS_TABSTOP,7,38,195,10
     AUTOCHECKBOX    "Без статистического обнаружения &Юникода (UTF-16)",IDC_NOUNICODEDETECTION,7,52,195,10,WS_TABSTOP
     AUTOCHECKBOX    "Открывать 7-бит &ASCII-файлы в режиме UTF-8",IDC_ASCIIASUTF8,7,62,195,10,WS_TABSTOP
     AUTOCHECKBOX    "Открывать ANSI-файлы (неизвестная кодировка) в режиме UTF-&8",IDC_ANSIASUTF8,7,72,230,10,WS_TABSTOP
@@ -2045,7 +2046,7 @@ BEGIN
 	IDS_EOLMODENAME_LF			"Unix/macOS (LF)"
 	IDS_EOLMODENAME_CR			"Классическая Mac OS (CR)"
 
-	IDS_CONFIG_THEME_TITLE_DEFAULT		"Настройка схем - Тема по умолчанию"
+	IDS_CONFIG_THEME_TITLE_LIGHT		"Настройка схем - Light"
 	IDS_CONFIG_THEME_TITLE_DARK		"Настройка схем - Тёмная тема"
 	IDS_FAVORITE_SCHEMES_TITLE		"Избранные схемы"
 	IDS_CUSTOMIZE_SCHEMES_HELP		"Расширения файлов должны быть разделены точкой с запятой (;).\r\n\
@@ -2136,6 +2137,7 @@ END
 
 
 
+#if !NP2_ENABLE_APP_LOCALIZATION_DLL
 #ifndef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -2144,4 +2146,5 @@ END
 #include "../../src/Notepad4.ver"
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+#endif // NP2_ENABLE_APP_LOCALIZATION_DLL
 

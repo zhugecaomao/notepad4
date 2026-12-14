@@ -55,7 +55,7 @@ static const char * const Keywords_HTML[] = {
 "background behavior bgcolor blocking border bordercolor bottommargin "
 "cellpadding cellspacing challenge char charoff charset checked cite class classid clear closedby code codebase codetype "
 "color colorspace cols colspan command commandfor compact content contenteditable contextmenu controls coords "
-"crossorigin "
+"crossorigin customelementregistry "
 "data datafld dataformatas datapagesize datasrc datatype datetime declare decoding default defer "
 "dir direction dirname disabled download draggable dropzone "
 "encoding enctype enterkeyhint event "
@@ -84,7 +84,7 @@ static const char * const Keywords_HTML[] = {
 "readonly referrerpolicy rel required resource rev reversed rightmargin role rows rowspan rules "
 "sandbox scheme scope scrollamount scrolldelay scrolling selected shadowrootclonable shadowrootcustomelementregistry "
 "shadowrootdelegatesfocus shadowrootmode shadowrootserializable shadowrootslotassignment shape size sizes slot "
-"span spellcheck src srcdoc srclang srcset standby start step style summary "
+"span spellcheck src srcdoc srclang srcset standby start step style summary switch "
 "tabindex target text title topmargin translate truespeed type typemustmatch typeof urn usemap "
 "valign value valuetype version vlink vocab vspace width wrap writingsuggestions "
 "xml:base xml:lang xmlns xmlns:xsi xsi:schemaLocation "
@@ -123,7 +123,7 @@ static const EDITSTYLE Styles_HTML[] = {
 	{ SCE_H_TAGUNKNOWN, NP2StyleX_HTMLUnknownTag, L"fore:#C80000" },
 	{ SCE_H_ATTRIBUTE, NP2StyleX_HTMLAttribute, L"fore:#FF4000" },
 	{ SCE_H_ATTRIBUTEUNKNOWN, NP2StyleX_HTMLUnknownAttribute, L"fore:#C80000" },
-	{ MULTI_STYLE(SCE_H_VALUE, SCE_H_SGML_SPECIAL, 0, 0), NP2StyleX_HTMLValue, L"fore:#3A6EA5" },
+	{ MULTI_STYLE(SCE_H_VALUE, SCE_H_NUMBER, SCE_H_SGML_SPECIAL, 0), NP2StyleX_HTMLValue, L"fore:#3A6EA5" },
 	{ MULTI_STYLE(SCE_H_DOUBLESTRING, SCE_H_SINGLESTRING, SCE_H_SGML_DOUBLESTRING, SCE_H_SGML_SIMPLESTRING), NP2StyleX_HTMLString, L"fore:#3A6EA5" },
 	{ MULTI_STYLE(SCE_H_OTHER, SCE_H_SGML_1ST_PARAM, 0, 0), NP2StyleX_HTMLOtherTag, L"fore:#0080C0" },
 	{ MULTI_STYLE(SCE_H_COMMENT, SCE_H_XCCOMMENT, SCE_H_SGML_COMMENT, SCE_H_SGML_1ST_PARAM_COMMENT), NP2StyleX_HTMLComment, L"fore:#608060" },

@@ -15,6 +15,7 @@
 #include <climits>
 
 #include <stdexcept>
+#include <compare>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -24,6 +25,7 @@
 //#include <type_traits>
 
 #include "ScintillaTypes.h"
+#include "ILexer.h"
 
 #include "Debugging.h"
 #include "VectorISA.h"
@@ -409,7 +411,9 @@ Sci::Position CellBuffer::GapPosition() const noexcept {
 	return substance.GapPosition();
 }
 
-SplitView CellBuffer::AllView() const noexcept {
+namespace {
+
+SplitView MakeSplitView(const SplitVector<char> &substance) noexcept {
 	const size_t length = substance.Length();
 	size_t length1 = substance.GapPosition();
 	const char *segment1 = substance.Segment1Pointer(0);
@@ -429,6 +433,16 @@ SplitView CellBuffer::AllView() const noexcept {
 		segment2,
 		length
 	};
+}
+
+}
+
+SplitView CellBuffer::AllView() const noexcept {
+	return MakeSplitView(substance);
+}
+
+SplitView CellBuffer::StyleView() const noexcept {
+	return MakeSplitView(style);
 }
 
 // The char* returned is to an allocation owned by the undo history
@@ -476,8 +490,9 @@ void CopyBytes(char *data, const char *styles, Sci::Position length, ChangedRang
 }
 
 template <bool segment1>
-void SetBytes(char *data, char styleValue, Sci::Position length, ChangedRange &range, Sci::Position offset) noexcept {
+void SetBytes(char *data, int style, Sci::Position length, ChangedRange &range, Sci::Position offset) noexcept {
 	Sci::Position index = 0;
+	const char styleValue = static_cast<char>(style);
 	while (index < length && data[index] == styleValue) {
 		++index;
 	}
@@ -487,7 +502,7 @@ void SetBytes(char *data, char styleValue, Sci::Position length, ChangedRange &r
 	}
 	if (index <= length) {
 		++length;
-		memset(data + index, static_cast<unsigned char>(styleValue), length - index);
+		memset(data + index, style, length - index);
 		if (segment1 || range.Empty()) {
 			range.start = index + offset;
 		}
@@ -518,7 +533,7 @@ ChangedRange CellBuffer::SetStyles(Sci::Position position, Sci::Position lengthS
 	return range;
 }
 
-ChangedRange CellBuffer::SetStyleFor(Sci::Position position, Sci::Position lengthStyle, char styleValue) noexcept {
+ChangedRange CellBuffer::SetStyleFor(Sci::Position position, Sci::Position lengthStyle, int styleValue) noexcept {
 	ChangedRange range;
 	Sci::Position range1Length = 0;
 	const Sci::Position part1Length = style.GapPosition();

@@ -194,7 +194,7 @@ constexpr bool IsInvalidMappingKey(char ch) noexcept {
 	return (ch >= 0 && ch < 32) || AnyOf(ch, '(', ')', '\'', '\"', '\\', '{', '}', '%', '$', '\x7F');
 }
 
-Sci_Position CheckPercentFormatSpecifier(const StyleContext &sc, LexAccessor &styler, Sci_Position &keyLen, bool insideUrl) noexcept {
+Sci_Position CheckPercentFormatSpecifier(const StyleContext &sc, const LexAccessor &styler, Sci_Position &keyLen, bool insideUrl) noexcept {
 	if (sc.chNext == '%') {
 		return 2;
 	}
@@ -306,7 +306,7 @@ inline bool IsPyFormattedStringEnd(const StyleContext &sc, int braceCount) noexc
 		|| (sc.ch == '=' && !AnyOf(sc.chPrev, '<', '>', '=', '!'));
 }
 
-Sci_Position CheckBraceFormatSpecifier(const StyleContext &sc, LexAccessor &styler) noexcept {
+Sci_Position CheckBraceFormatSpecifier(const StyleContext &sc, const LexAccessor &styler) noexcept {
 	Sci_PositionU pos = sc.currentPos;
 	// ["!" conversion]
 	if (sc.ch == '!' && IsConversionChar(sc.chNext)) {
@@ -379,7 +379,7 @@ constexpr bool IsMatchExpressionStart(int ch, int chNext) noexcept {
 		|| (chNext != '=' && AnyOf(ch, '*', '+', '-', '~', '(', '[', '{'));
 }
 
-bool IsSoftKeyword(const char *s, const StyleContext &sc, LexAccessor &styler) noexcept {
+bool IsSoftKeyword(const char *s, const StyleContext &sc, const LexAccessor &styler) noexcept {
 	// match expression
 	// case pattern
 	// type identifier
@@ -956,7 +956,7 @@ namespace Lexilla {
 void FoldPyDoc(Sci_PositionU startPos, Sci_Position lengthDoc, int /*initStyle*/, LexerWordList /*keywordLists*/, Accessor &styler) {
 	const Sci_Position maxPos = startPos + lengthDoc;
 	const Sci_Line docLines = styler.GetLine(styler.Length());
-	const Sci_Line maxLines = (maxPos == styler.Length()) ? docLines : styler.GetLine(maxPos - 1);
+	const Sci_Line maxLines = styler.GetLine(maxPos);
 
 	Sci_Line lineCurrent = styler.GetLine(startPos);
 	FoldLineState statePrev(styler.GetLineState(lineCurrent - 1));

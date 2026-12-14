@@ -363,7 +363,7 @@ LPWSTR EditGetClipboardTextW(ClipboardTextType type, UINT &length) noexcept {
 //
 // EditCopyAppend()
 //
-void EditCopyAppend(HWND hwnd) noexcept {
+void EditCopyAppend(HWND hwndOwner) noexcept {
 	if (!IsClipboardFormatAvailable(CF_UNICODETEXT)) {
 		SciCall_Copy(false);
 		return;
@@ -393,7 +393,7 @@ void EditCopyAppend(HWND hwnd) noexcept {
 	WCHAR * const pszTextW = reinterpret_cast<WCHAR *>(pszText + cchText);
 	UINT cchTextW = MultiByteToWideChar(cpEdit, 0, pszText, -1, pszTextW, static_cast<int>(cchText));
 
-	if (cchTextW > 1 && OpenClipboard(GetParent(hwnd))) {
+	if (cchTextW > 1 && OpenClipboard(hwndOwner)) {
 		HANDLE hOld = GetClipboardData(CF_UNICODETEXT);
 		LPCWSTR pszOld = static_cast<LPCWSTR>(GlobalLock(hOld));
 
@@ -4796,6 +4796,10 @@ static INT_PTR CALLBACK EditFindReplaceDlgProc(HWND hwnd, UINT umsg, WPARAM wPar
 		if (!toggle) {
 			hasFindText = CopySelectionAsFindText(hwndFind, efr, true);
 		}
+		if (!mruFind.Initialized()) {
+			mruFind.Init(MRU_KEY_RECENT_FIND, MRU_MAXITEMS, MRUFlags_QuoteValue, bSaveFindReplace);
+			mruReplace.Init(MRU_KEY_RECENT_REPLACE, MRU_MAXITEMS, MRUFlags_QuoteValue, bSaveFindReplace);
+		}
 		SetFindReplaceText(hwndFind, efr.wszFind, mruFind, toggle);
 		if (hwndRepl) {
 			SetFindReplaceText(hwndRepl, efr.wszReplace, mruReplace, (efr.option & FindReplaceOption_LastReplaceEmpty) | TRUE);
@@ -4878,7 +4882,7 @@ static INT_PTR CALLBACK EditFindReplaceDlgProc(HWND hwnd, UINT umsg, WPARAM wPar
 		HWND hwndRepl = GetDlgItem(hwnd, IDC_REPLACETEXT);
 		auto &efr = *AsPointer<EditFindReplace *>(GetWindowLongPtr(hwnd, DWLP_USER));
 
-		const bool hasFindText = CopySelectionAsFindText(hwnd, efr, false);
+		const bool hasFindText = CopySelectionAsFindText(hwndFind, efr, false);
 		CheckDlgButton(hwnd, IDC_FINDTRANSFORMBS, (efr.option & FindReplaceOption_TransformBackslash) ? BST_CHECKED : BST_UNCHECKED);
 		// focus on replace box when selected text is not empty.
 		PostMessage(hwnd, WM_NEXTDLGCTL, AsInteger<WPARAM>((hasFindText && hwndRepl)? hwndRepl : hwndFind), TRUE);
@@ -5190,10 +5194,10 @@ static INT_PTR CALLBACK EditFindReplaceDlgProc(HWND hwnd, UINT umsg, WPARAM wPar
 //
 // EditFindReplaceDlg()
 //
-HWND EditFindReplaceDlg(HWND hwnd, EditFindReplace &efr, bool bReplace) noexcept {
+HWND EditFindReplaceDlg(HWND hwndOwner, EditFindReplace &efr, bool bReplace) noexcept {
 	HWND hDlg = CreateThemedDialogParam(g_hInstance,
 								   bReplace ? MAKEINTRESOURCE(IDD_REPLACE) : MAKEINTRESOURCE(IDD_FIND),
-								   GetParent(hwnd),
+								   hwndOwner,
 								   EditFindReplaceDlgProc,
 								   AsInteger<LPARAM>(&efr));
 
@@ -6053,8 +6057,8 @@ static INT_PTR CALLBACK EditLineNumDlgProc(HWND hwnd, UINT umsg, WPARAM wParam, 
 //
 // EditLinenumDlg()
 //
-bool EditLineNumDlg(HWND hwnd) noexcept {
-	const INT_PTR iResult = ThemedDialogBoxParam(g_hInstance, MAKEINTRESOURCE(IDD_LINENUM), GetParent(hwnd), EditLineNumDlgProc, 0);
+bool EditLineNumDlg(HWND hwndOwner) noexcept {
+	const INT_PTR iResult = ThemedDialogBoxParam(g_hInstance, MAKEINTRESOURCE(IDD_LINENUM), hwndOwner, EditLineNumDlgProc, 0);
 	return iResult == IDOK;
 }
 
@@ -6814,6 +6818,12 @@ char *EditGetStringAroundCaret(LPCSTR delimiters, UINT textLength) noexcept {
 		return nullptr;
 	}
 
+	if (SciCall_IndicatorValueAt(INDICATOR_LINK, iCurrentPos) != 0) {
+		iLineStart = SciCall_IndicatorStart(INDICATOR_LINK, iCurrentPos);
+		iLineEnd = SciCall_IndicatorEnd(INDICATOR_LINK, iCurrentPos);
+		return EditGetTextRange(iLineStart, iLineEnd);
+	}
+
 	const int style = SciCall_GetStyleIndexAt(iCurrentPos);
 	if (SciCall_StyleGetHotSpot(style)) {
 		iLineStart = iCurrentPos - 1;
@@ -6862,7 +6872,8 @@ char *EditGetStringAroundCaret(LPCSTR delimiters, UINT textLength) noexcept {
 	Sci_Position iStartPos = iLineStart;
 	Sci_Position iEndPos = iLineEnd;
 	ft.chrg.cpMax = iLineEnd;
-	ft.lpstrText = "\\(\\w*:?\\.*/";
+	ft.lpstrText = "\\]\\(.";
+	ft.textLength = CSTRLEN("\\]\\(.");
 	while (iStartPos < iEndPos) {
 		ft.chrg.cpMin = iStartPos;
 		Sci_Position iPos = SciCall_FindTextFull(findFlag, &ft);
@@ -6870,8 +6881,8 @@ char *EditGetStringAroundCaret(LPCSTR delimiters, UINT textLength) noexcept {
 			break;
 		}
 
-		iStartPos = iPos + 1;
-		iPos = SciCall_BraceMatchNext(iPos, ft.chrgText.cpMax);
+		iStartPos = iPos + 2;
+		iPos = SciCall_BraceMatchNext(iPos + 1, ft.chrgText.cpMax);
 		iEndPos = (iPos < 0) ? iLineEnd : iPos;
 		if (iCurrentPos >= iStartPos && iCurrentPos <= iEndPos) {
 			iLineStart = iStartPos;

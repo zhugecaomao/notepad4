@@ -466,6 +466,7 @@ public:
 	Sci::Position GetRelativePositionUTF16(Sci::Position positionStart, Sci::Position characterOffset) const noexcept;
 	int SCI_METHOD GetCharacterAndWidth(Sci_Position position, Sci_Position *pWidth) const noexcept override;
 	CharacterClass SCI_METHOD GetCharacterClass(unsigned int ch) const noexcept override;
+	void SCI_METHOD GetBufferView(SplitView &cbView, SplitView &styleView) const noexcept override;
 	int SCI_METHOD CodePage() const noexcept override;
 	bool SCI_METHOD IsDBCSLeadByte(unsigned char ch) const noexcept override;
 	bool IsDBCSLeadByteNoExcept(unsigned char ch) const noexcept {
@@ -611,6 +612,7 @@ public:
 
 	void DelChar(Sci::Position pos);
 	void DelCharBack(Sci::Position pos);
+	Sci::Position BackSpace(Sci::Position caretPosition, bool allowLineStartDeletion);
 
 	char CharAt(Sci::Position position) const noexcept {
 		return cb.CharAt(position);
@@ -618,7 +620,7 @@ public:
 	unsigned char UCharAt(Sci::Position position) const noexcept {
 		return cb.UCharAt(position);
 	}
-	void SCI_METHOD GetCharRange(char *buffer, Sci_Position position, Sci_Position lengthRetrieve) const noexcept override {
+	void GetCharRange(char *buffer, Sci_Position position, Sci_Position lengthRetrieve) const noexcept {
 		cb.GetCharRange(buffer, position, lengthRetrieve);
 	}
 	unsigned char SCI_METHOD StyleAt(Sci_Position position) const noexcept override {
@@ -704,7 +706,7 @@ public:
 	int CharacterCategoryOptimization() const noexcept;
 #endif
 	void SCI_METHOD StartStyling(Sci_Position position) noexcept override;
-	bool SCI_METHOD SetStyleFor(Sci_Position length, unsigned char style) override;
+	bool SCI_METHOD SetStyleFor(Sci_Position length, int style) override;
 	bool SCI_METHOD SetStyles(Sci_Position length, const unsigned char *styles) override;
 	Sci::Position GetEndStyled() const noexcept {
 		return endStyled;
