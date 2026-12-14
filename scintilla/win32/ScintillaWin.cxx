@@ -1053,7 +1053,7 @@ void ScintillaWin::CreateRenderTarget() noexcept {
 		const RECT rc = GetClientRect(hw);
 
 		const D2D1_RENDER_TARGET_PROPERTIES drtp = D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
+			D2D1_RENDER_TARGET_TYPE_SOFTWARE,
 			{ DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
 			dpiDefault, dpiDefault);
 
