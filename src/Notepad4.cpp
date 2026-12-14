@@ -1739,6 +1739,7 @@ void EditCreate(HWND hwndParent) noexcept {
 						  nullptr);
 	hwndEdit = hwnd;
 	InitScintillaHandle(hwnd);
+	SetClassLongPtr(hwnd, GCLP_HBRBACKGROUND, AsInteger<LONG_PTR>(DarkMode_GetBackgroundBrush()));
 	//SciInitThemes(hwnd);
 	if (DarkMode_IsActive()) {
 		DarkMode_UseDarkScrollBar(hwnd);
