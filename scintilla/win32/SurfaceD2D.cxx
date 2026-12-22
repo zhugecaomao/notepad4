@@ -50,6 +50,7 @@
 #include "WinTypes.h"
 #include "PlatWin.h"
 #include "SurfaceD2D.h"
+#include "GpuTest.h"
 
 using namespace Scintilla;
 using namespace Scintilla::Internal;
@@ -1710,8 +1711,8 @@ ID2D1Factory *pD2DFactory = nullptr;
 
 #if _WIN32_WINNT >= _WIN32_WINNT_WIN7
 HRESULT CreateD3D(D3D11Device &device) noexcept {
-	device = nullptr;
-	if (!fnDCD) {
+	const auto fnCreateDevice = fnDCD;
+	if (!fnCreateDevice) {
 		return E_FAIL;
 	}
 
@@ -1728,19 +1729,32 @@ HRESULT CreateD3D(D3D11Device &device) noexcept {
 	// Create device.
 	// Try for a hardware device but, if that fails, fall back to the Warp software rasterizer.
 	ComPtr<ID3D11Device> upDevice;
-	HRESULT hr = S_OK;
-	constexpr D3D_DRIVER_TYPE typesToTry[] = { D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP };
-	for (const D3D_DRIVER_TYPE type : typesToTry) {
-		hr = fnDCD(nullptr,
-			type,
+	HRESULT hr = E_FAIL;
+	unsigned typesToTry = D3D_DRIVER_TYPE_HARDWARE | (D3D_DRIVER_TYPE_WARP << 4);
+	if (GpuTest::CurrentMode() == GpuTest::Mode::D3DWarp) {
+		typesToTry = D3D_DRIVER_TYPE_WARP;
+	}
+	const ComPtr<IDXGIAdapter1> adapter = GpuTest::PreferredAdapter();
+	const double start = GpuTest::Now();
+	bool first = true;
+	while (typesToTry) {
+		// driver type must be D3D_DRIVER_TYPE_UNKNOWN when adapter is not null
+		const bool useAdapter = first && adapter;
+		hr = fnCreateDevice(useAdapter ? adapter.Get() : nullptr,
+			useAdapter ? D3D_DRIVER_TYPE_UNKNOWN : static_cast<D3D_DRIVER_TYPE>(typesToTry & 15),
 			{},
-			D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+			D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_SINGLETHREADED,
 			featureLevels,
 			ARRAYSIZE(featureLevels),
 			D3D11_SDK_VERSION,
 			upDevice.GetAddressOf(),
 			nullptr,
 			nullptr);
+		if (first) {
+			GpuTest::hrDevice = hr;
+			GpuTest::msCreateDevice = GpuTest::Now() - start;
+		}
+		first = false;
 		if (SUCCEEDED(hr)) {
 			// Convert from D3D11 to D3D11.1
 			hr = upDevice.As(&device);
@@ -1750,6 +1764,9 @@ HRESULT CreateD3D(D3D11Device &device) noexcept {
 			break;
 		}
 		// Platform::DebugPrintf("Failed to create D3D11 device 0x%lx\n", hr);
+		if (!useAdapter) {
+			typesToTry >>= 4;
+		}
 	}
 
 	return hr;

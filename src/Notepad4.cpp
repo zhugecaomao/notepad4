@@ -47,6 +47,11 @@
 // profile lexer performance inside Style_SetLexer()
 // #define NP2_LEXER_IDLE_STYLING		SC_IDLESTYLING_NONE
 
+// test build only, see scintilla/win32/GpuTest.h
+namespace Scintilla::Internal::GpuTest {
+int Technology(int technology) noexcept;
+}
+
 /******************************************************************************
 *
 * Local and global Variables for Notepad4.cpp
@@ -1748,6 +1753,7 @@ void EditCreate(HWND hwndParent) noexcept {
 	}
 
 	Style_InitDefaultColor();
+	iRenderingTechnology = Scintilla::Internal::GpuTest::Technology(iRenderingTechnology);
 	SciCall_SetTechnology(iRenderingTechnology);
 	SciCall_SetBidirectional(iBidirectional);
 	SciCall_SetIMEInteraction(bUseInlineIME);

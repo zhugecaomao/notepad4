@@ -101,6 +101,7 @@ Used by VSCode, Atom etc.
 #include "WinTypes.h"
 #include "PlatWin.h"
 #include "SurfaceD2D.h"
+#include "GpuTest.h"
 #include "HanjaDic.h"
 #include "LaTeXInput.h"
 
@@ -1053,7 +1054,7 @@ void ScintillaWin::CreateRenderTarget() noexcept {
 		const RECT rc = GetClientRect(hw);
 
 		const D2D1_RENDER_TARGET_PROPERTIES drtp = D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
+			(GpuTest::CurrentMode() == GpuTest::Mode::HwndSoftware) ? D2D1_RENDER_TARGET_TYPE_SOFTWARE : D2D1_RENDER_TARGET_TYPE_DEFAULT,
 			{ DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
 			dpiDefault, dpiDefault);
 
@@ -1153,7 +1154,9 @@ void ScintillaWin::EnsureRenderTarget(HDC hdc) noexcept {
 		targets.valid = true;
 	}
 	if (!targets.RenderTarget()) {
+		const double start = GpuTest::Now();
 		CreateRenderTarget();
+		GpuTest::msCreateTarget = GpuTest::Now() - start;
 		// Pixmaps were created to be compatible with previous render target so
 		// need to be recreated.
 		DropGraphics();
@@ -1444,8 +1447,15 @@ sptr_t ScintillaWin::WndPaint() {
 		rcPaint = PRectangleFromRectEx(painter.ps.rcPaint);
 		const PRectangle rcClient = GetClientRectangle();
 		paintingAllText = BoundsContains(rcPaint, hRgnUpdate, rcClient);
+		const double start = GpuTest::Now();
 		if (!PaintDC(painter.ps.hdc)) {
 			paintState = PaintState::abandoned;
+		}
+		static bool reported = false;
+		if (!reported && GpuTest::CurrentMode() != GpuTest::Mode::None && targets.RenderTarget()) {
+			reported = true;
+			const double end = GpuTest::Now();
+			GpuTest::Report(MainHWND(), targets.RenderTarget(), device.pDXGIDevice.Get(), start, end);
 		}
 	}
 	if (hRgnUpdate) {
